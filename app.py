@@ -17,7 +17,7 @@ HTML = """
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>FIFA WC 2026 — Predictions Agent</title>
+  <title>FIFA WC 2026 - Predictions Agent</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -48,6 +48,7 @@ HTML = """
     .result-label { font-size: 11px; background: #1a3a28; color: #4ade80; padding: 3px 8px; border-radius: 6px; white-space: nowrap; margin-top: 1px; }
     .result-link { font-size: 13px; color: #60a5fa; word-break: break-all; line-height: 1.4; }
     .btn-green { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; background: linear-gradient(135deg, #1a6b35, #25a244); color: #fff; font-size: 14px; font-weight: 600; border: none; border-radius: 10px; cursor: pointer; margin-top: 10px; text-decoration: none; }
+    .btn-blue { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; background: linear-gradient(135deg, #1e3a8a, #1d4ed8); color: #fff; font-size: 14px; font-weight: 600; border: none; border-radius: 10px; cursor: pointer; margin-top: 10px; text-decoration: none; }
     .log-box { background: #0a1520; border: 1px solid #1e2d40; border-radius: 8px; padding: 10px 12px; font-family: monospace; font-size: 11px; min-height: 70px; max-height: 160px; overflow-y: auto; }
     .log-line { margin: 3px 0; line-height: 1.6; }
     .success { color: #4ade80; } .error { color: #f87171; } .info { color: #60a5fa; } .muted { color: #3d5a78; }
@@ -61,7 +62,7 @@ HTML = """
 </head>
 <body>
   <div class="header">
-    <div class="badge">⚽ FIFA WC 2026</div>
+    <div class="badge">FIFA WC 2026</div>
     <h1>Predictions Agent</h1>
     <p class="sub">Trigger sheet creation from anywhere</p>
   </div>
@@ -78,16 +79,21 @@ HTML = """
         <input type="text" id="zipFileId" placeholder="Google Drive file ID"/>
       </div>
     </div>
-    <button class="run-btn" id="runBtn" onclick="triggerScript()">▶ Run Predictions</button>
+    <button class="run-btn" id="runBtn" onclick="triggerScript()">Run Predictions</button>
   </div>
 
   <div class="result-card" id="resultCard">
-    <div class="result-title">✅ Sheet Ready</div>
+    <div class="result-title">Sheet Ready</div>
     <div class="result-row">
       <span class="result-label">Sheet</span>
-      <a class="result-link" id="sheetLink" href="#" target="_blank">—</a>
+      <a class="result-link" id="sheetLink" href="#" target="_blank">-</a>
     </div>
-    <a class="btn-green" id="waBtn" href="#" target="_blank">💬 Share on WhatsApp</a>
+    <div class="result-row">
+      <span class="result-label">PDF</span>
+      <a class="result-link" id="pdfLink" href="#" target="_blank">-</a>
+    </div>
+    <a class="btn-blue" id="pdfBtn" href="#" target="_blank">Open PDF</a>
+    <a class="btn-green" id="waBtn" href="#" target="_blank">Share on WhatsApp</a>
   </div>
 
   <div class="card">
@@ -132,13 +138,24 @@ HTML = """
         if (result.status === 'success') {
           log('Sheet created!', 'success');
           log(result.sheetUrl, 'success');
+          log('PDF ready!', 'success');
+          log(result.pdfUrl, 'success');
           document.getElementById('resultCard').classList.add('visible');
-          var link = document.getElementById('sheetLink');
-          link.href = result.sheetUrl;
-          link.textContent = result.sheetUrl;
-          var waMsg = encodeURIComponent('FIFA WC 2026 - Match ' + matchNum + ' Predictions | Sheet: ' + result.sheetUrl + ' | Good luck everyone!');
+
+          var sheetLink = document.getElementById('sheetLink');
+          sheetLink.href = result.sheetUrl;
+          sheetLink.textContent = result.sheetUrl;
+
+          var pdfLink = document.getElementById('pdfLink');
+          pdfLink.href = result.pdfUrl;
+          pdfLink.textContent = result.pdfUrl;
+
+          document.getElementById('pdfBtn').href = result.pdfUrl;
+
+          var waMsg = encodeURIComponent('FIFA WC 2026 - Match ' + matchNum + ' Predictions | Sheet: ' + result.sheetUrl + ' | PDF: ' + result.pdfUrl + ' | Good luck everyone!');
           document.getElementById('waBtn').href = 'https://wa.me/?text=' + waMsg;
-          sessionHistory.unshift({ match: matchNum, url: result.sheetUrl, time: new Date().toLocaleTimeString() });
+
+          sessionHistory.unshift({ match: matchNum, sheetUrl: result.sheetUrl, pdfUrl: result.pdfUrl, time: new Date().toLocaleTimeString() });
           renderHistory();
         } else {
           log('Error: ' + result.message, 'error');
@@ -147,7 +164,7 @@ HTML = """
         log('Request failed: ' + err.message, 'error');
       }
       btn.disabled = false;
-      btn.innerHTML = '▶ Run Predictions';
+      btn.innerHTML = 'Run Predictions';
     }
     function renderHistory() {
       var card = document.getElementById('historyCard');
@@ -155,7 +172,13 @@ HTML = """
       if (sessionHistory.length === 0) { card.classList.remove('visible'); return; }
       card.classList.add('visible');
       list.innerHTML = sessionHistory.map(function(h) {
-        return '<div class="history-item"><span class="history-meta">Match ' + h.match + ' · ' + h.time + '</span><a class="history-link" href="' + h.url + '" target="_blank">Open ↗</a></div>';
+        return '<div class="history-item">' +
+          '<span class="history-meta">Match ' + h.match + ' - ' + h.time + '</span>' +
+          '<span>' +
+          '<a class="history-link" href="' + h.sheetUrl + '" target="_blank" style="margin-right:10px">Sheet</a>' +
+          '<a class="history-link" href="' + h.pdfUrl + '" target="_blank">PDF</a>' +
+          '</span>' +
+          '</div>';
       }).join('');
     }
   </script>
@@ -176,7 +199,27 @@ def trigger():
     data = request.json
     try:
         response = requests.post(SCRIPT_URL, json=data, allow_redirects=True, timeout=300)
-        return jsonify(response.json())
+        result = response.json()
+
+        if result.get('status') == 'success':
+            sheet_url = result.get('sheetUrl', '')
+            spreadsheet_id = sheet_url.split('/d/')[1].split('/')[0]
+            pdf_url = (
+                'https://docs.google.com/spreadsheets/d/'
+                + spreadsheet_id
+                + '/export?format=pdf'
+                + '&size=A4'
+                + '&portrait=false'
+                + '&fitw=true'
+                + '&sheetnames=false'
+                + '&printtitle=false'
+                + '&pagenumbers=false'
+                + '&gridlines=false'
+                + '&fzr=true'
+            )
+            result['pdfUrl'] = pdf_url
+
+        return jsonify(result)
     except Exception as e:
         return jsonify({ 'status': 'error', 'message': str(e) })
 
