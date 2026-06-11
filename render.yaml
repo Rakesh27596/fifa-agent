@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: fifa-predictions-agent
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    plan: free
+    envVars:
+      - key: GAS_SCRIPT_URL
+        value: https://script.google.com/macros/s/AKfycbwH9lOJCegSvsXq3veOJmDJ-jsGmtE_BupizWGxjyd3ggYAeeyS1PWLFd7OyaSCKSYU/exec
