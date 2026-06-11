@@ -136,7 +136,7 @@ HTML = """
           var link = document.getElementById('sheetLink');
           link.href = result.sheetUrl;
           link.textContent = result.sheetUrl;
-          var waMsg = encodeURIComponent('⚽ FIFA WC 2026 — Match ' + matchNum + ' Predictions\n\nSheet is ready! 📊\n' + result.sheetUrl + '\n\nGood luck everyone! 🏆');
+          var waMsg = encodeURIComponent('FIFA WC 2026 - Match ' + matchNum + ' Predictions | Sheet: ' + result.sheetUrl + ' | Good luck everyone!');
           document.getElementById('waBtn').href = 'https://wa.me/?text=' + waMsg;
           sessionHistory.unshift({ match: matchNum, url: result.sheetUrl, time: new Date().toLocaleTimeString() });
           renderHistory();
