@@ -5,7 +5,7 @@ import requests
 app = Flask(__name__)
 CORS(app)
 
-SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxm73u7l_QG_vKNo-lSp3ZQKlup6iuKZ_U1wBUvI8bMa1uuDWjQrLaoK1CP2BSCKS2z/exec"
+SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw6IcyKZRWurxFENn12cyC9jarfySU-UQqYoPwVhVjQBbPO3KnkGRP3PcgbWbjdekwF/exec"
 
 HTML = """
 <!DOCTYPE html>
